@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -34,28 +34,30 @@ test("the generator emits commands for public operations and none for internal-s
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify(mixedSchema));
   });
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const { port } = server.address() as AddressInfo;
   const workdir = await mkdtemp(join(tmpdir(), "asknews-generate-openapi-"));
   try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
     await execFileAsync(
       resolve("node_modules/.bin/tsx"),
       [resolve("scripts/generate-openapi.ts")],
       {
         cwd: workdir,
+        timeout: 4_000,
         env: { ...process.env, ASKNEWS_SCHEMA_URL: `http://127.0.0.1:${port}/openapi.json` },
       },
     );
+
+    const manifest = JSON.parse(
+      await readFile(join(workdir, "src/generated/operations.json"), "utf8"),
+    ) as OperationManifest;
+    expect(manifest.operations.map((operation) => operation.operationId).sort()).toEqual([
+      "ping",
+      "search_news",
+    ]);
   } finally {
     server.close();
+    await rm(workdir, { recursive: true, force: true });
   }
-
-  const manifest = JSON.parse(
-    await readFile(join(workdir, "src/generated/operations.json"), "utf8"),
-  ) as OperationManifest;
-  expect(manifest.operations.map((operation) => operation.operationId).sort()).toEqual([
-    "ping",
-    "search_news",
-  ]);
 });
