@@ -67,9 +67,11 @@ describe("OpenAPI coverage contract", () => {
         )
         .map(([, operation]) => (operation as { operationId: string }).operationId),
     );
-    expect(manifest.operations.map((operation) => operation.operationId)).not.toEqual(
-      expect.arrayContaining(internalIds),
-    );
+    expect(
+      manifest.operations
+        .map((operation) => operation.operationId)
+        .filter((operationId) => internalIds.includes(operationId)),
+    ).toEqual([]);
   });
 
   test("every operation has explicit safety metadata", () => {
