@@ -167,6 +167,15 @@ function buildLocationValues(
       continue;
     }
     const rendered = (Array.isArray(value) ? value : [value]).map(String);
+    if (parameter.allowedValues) {
+      const allowed = parameter.allowedValues.map(String);
+      const rejected = rendered.find((item) => !allowed.includes(item));
+      if (rejected !== undefined) {
+        throw new UsageError(
+          `Invalid value "${rejected}" for parameter "${parameter.name}". Allowed choices are ${allowed.join(", ")}.`,
+        );
+      }
+    }
     if (parameter.location === "path") {
       path = path.replace(`{${parameter.name}}`, encodeURIComponent(rendered[0] ?? ""));
     } else if (parameter.location === "query") {
