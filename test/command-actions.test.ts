@@ -801,6 +801,36 @@ describe("command actions", () => {
       expect(urls).toEqual([]);
     });
 
+    test.each([
+      ["a blank value", "time_filter="],
+      ["an empty list", "time_filter=[]"],
+    ])("rejects %s before any request", async (_label, assignment) => {
+      await expect(
+        buildCli().parseAsync([
+          ...redditSearch,
+          "-p",
+          "keywords=energy",
+          "-p",
+          assignment,
+          ...common,
+        ]),
+      ).rejects.toThrow('Invalid value "" for parameter "time_filter". Allowed choices are');
+      expect(urls).toEqual([]);
+    });
+
+    test("still omits a blank value for a parameter with no enum", async () => {
+      await buildCli().parseAsync([
+        ...redditSearch,
+        "-p",
+        "keywords=energy",
+        "-p",
+        "n_threads=",
+        ...common,
+      ]);
+      expect(urls).toHaveLength(1);
+      expect(urls[0]).not.toContain("n_threads");
+    });
+
     test("leaves the raw request pass-through untouched", async () => {
       await buildCli().parseAsync([
         "node",

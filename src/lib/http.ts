@@ -160,7 +160,9 @@ function buildLocationValues(
   }
   for (const parameter of operation.parameters) {
     const value = values[parameter.name];
-    if (value === undefined || value === null || value === "") {
+    const blankIsValue =
+      value === "" && parameter.allowedValues !== undefined && !parameter.required;
+    if (value === undefined || value === null || (value === "" && !blankIsValue)) {
       if (parameter.required) {
         throw new UsageError(`Missing required parameter "${parameter.name}"`);
       }
@@ -169,7 +171,8 @@ function buildLocationValues(
     const rendered = (Array.isArray(value) ? value : [value]).map(String);
     if (parameter.allowedValues) {
       const allowed = parameter.allowedValues.map(String);
-      const rejected = rendered.find((item) => !allowed.includes(item));
+      const rejected =
+        rendered.length === 0 ? "" : rendered.find((item) => !allowed.includes(item));
       if (rejected !== undefined) {
         throw new UsageError(
           `Invalid value "${rejected}" for parameter "${parameter.name}". Allowed choices are ${allowed.join(", ")}.`,
