@@ -10,14 +10,16 @@ parameters, API errors, output formats, and mutation safeguards.
 
 ## Workflow
 
-1. Verify availability with `asknews --version`. If it is missing, tell the user how to install it;
-   do not invent an API fallback.
-2. Check credentials with `asknews auth status --offline --output json`. Never display credentials.
-3. Select the narrowest command family that answers the request.
-4. For unfamiliar or advanced options, run that command's `--help` before execution. The installed
-   help is authoritative because it is generated from the current OpenAPI schema.
-5. Start with a small result set, inspect structured output, then broaden only when needed.
-6. Report the answer with dates and source provenance. Distinguish retrieved facts from your own
+1. Select the narrowest command family that answers the request. When the request has several
+   parts, each part gets its own command, in the order the user gave.
+2. Run it directly. Do not start with `--version`, `auth status`, or `--help`: a missing install,
+   missing credentials, or a wrong option is reported by the command itself, with what to do next.
+   If `asknews` is not installed, tell the user how to install it; do not invent an API fallback.
+3. Run a command's `--help` when you need an option that is not listed under "Common options", or
+   after a validation error. The installed help is authoritative because it is generated from the
+   current OpenAPI schema.
+4. Start with a small result set, inspect structured output, then broaden only when needed.
+5. Report the answer with dates and source provenance. Distinguish retrieved facts from your own
    synthesis.
 
 ## Select the command
@@ -27,7 +29,9 @@ parameters, API errors, output formats, and mutation safeguards.
 | Individual current or historical articles | `asknews news search` |
 | Clustered narratives and evolving events | `asknews stories list` to find the cluster, then `stories get <uuid>` for how it developed |
 | A synthesized answer across multiple sources | `asknews research` |
-| Live web, Reddit, Wikipedia, or X (Twitter) context | `asknews web`, `asknews reddit`, `asknews wiki`, `asknews x` |
+| Background, a definition, or how something works | `asknews wiki` |
+| An organization's own page, or a page the user names | `asknews web` with `--domains` |
+| What people are saying on Reddit or X (Twitter) | `asknews reddit`, `asknews x` |
 | Existing monitoring configuration | `asknews alerts` |
 | A less common public API capability | `asknews api list`, then a generated command |
 | An API path with no generated command | `asknews request` as a last resort |
@@ -36,13 +40,27 @@ Use article search when the user needs evidence or a source set. Use stories whe
 shape and development of an event. Use DeepNews only when synthesis is requested or materially
 useful; it is slower and potentially more expensive than retrieval.
 
+## Common options
+
+| Command | Options |
+| --- | --- |
+| `news search "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--languages en`, `--countries US`, `--categories Technology`, `--domain-url`, `--bad-domain-url`, `--string-guarantee "<exact name>"`, `--podcasts none` |
+| `stories list --query "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--sort-by` |
+| `stories get <uuid>` | `--max-updates`, `--max-articles` |
+| `web "<query>"` | `--domains`, `--start-datetime`, `--end-datetime`, `--hours-back` |
+| `wiki "<query>"`, `reddit "<query>"` | `--limit` |
+| `x "<expression>"` | `--start-datetime`, `--end-datetime`, `--lookback` (hours) |
+
+Datetimes are ISO 8601 in UTC, such as `2026-01-31T00:00:00Z`.
+
 ## Output and context discipline
 
 - Use `--output json` for agent inspection and transformation.
 - Use `--output jsonl` with `--stream` when incremental DeepNews events are useful.
 - Use human/table output only for a person reading the terminal.
 - Result data is on stdout; diagnostics are on stderr. Do not parse diagnostics as data.
-- Begin with `--limit 5` for article or story discovery unless the user requests broader coverage.
+- When the user asks for a number of items, pass that number as `--limit`. Otherwise begin with
+  `--limit 5` for article or story discovery.
 - Prefer exact UTC timestamps or explicit lookback windows for time-sensitive work.
 - Preserve source names, URLs, publication dates, article/story IDs, and citations needed to audit
   the answer. Do not paste the entire raw response when a concise synthesis is enough.
