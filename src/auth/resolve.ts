@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
+import { z } from "zod";
 import type { CliConfig } from "../lib/config.js";
 import { AuthError, NetworkError } from "../lib/errors.js";
 import type { TokenRefresher } from "../lib/types.js";
@@ -38,7 +39,7 @@ export async function resolveCredential(config: CliConfig): Promise<ResolvedCred
     token: signIn.accessToken,
     source: "stored-oauth",
     refresh: async () => {
-      signIn = await renew(config, store, requireSameSignIn(signIn, await store.read()));
+      signIn = await renew(config, store, requireSameSignIn(signIn, await reread(store)));
       return signIn.accessToken;
     },
   };
@@ -58,7 +59,7 @@ async function renew(
   } catch (error) {
     if (
       !(error instanceof OAuthRefusal) ||
-      (error.code !== "invalid_grant" && error.code !== "invalid_request")
+      (error.oauthCode !== "invalid_grant" && error.oauthCode !== "invalid_request")
     ) {
       throw error;
     }
@@ -66,13 +67,13 @@ async function renew(
     if (replacement !== undefined) {
       return requireSameSignIn(signIn, replacement);
     }
-    if (error.code === "invalid_grant") {
+    if (error.oauthCode === "invalid_grant") {
       throw new AuthError(SIGN_IN_ENDED);
     }
     throw new NetworkError(error.message);
   }
   // A login or logout may have run while the issuer answered; do not overwrite it.
-  requireSameSignIn(signIn, await store.read());
+  requireSameSignIn(signIn, await reread(store));
   const renewed = { ...refreshed, signInId: signInIdOf(signIn) };
   await store.write(renewed);
   return renewed;
@@ -84,18 +85,32 @@ async function awaitReplacement(
   held: OAuthCredential,
 ): Promise<StoredCredential | null | undefined> {
   const deadline = Date.now() + RENEWAL_WAIT_MS;
-  do {
-    const stored = await store.read();
+  for (;;) {
+    const isLastRead = Date.now() >= deadline;
+    const stored = await reread(store);
     if (
       stored?.type !== "oauth" ||
+      haveDifferentIds(held, stored) ||
       stored.accessToken !== held.accessToken ||
       stored.refreshToken !== held.refreshToken
     ) {
       return stored;
     }
+    if (isLastRead) return undefined;
     await sleep(RENEWAL_POLL_MS);
-  } while (Date.now() < deadline);
-  return undefined;
+  }
+}
+
+// A file that no longer parses or validates cannot be shown to hold the same sign-in.
+async function reread(store: CredentialStore): Promise<StoredCredential | null> {
+  try {
+    return await store.read();
+  } catch (error) {
+    if (error instanceof SyntaxError || error instanceof z.ZodError) {
+      throw new AuthError(SIGN_IN_CHANGED);
+    }
+    throw error;
+  }
 }
 
 // Never hands a command another account or credential than the sign-in it started with.
@@ -105,6 +120,7 @@ function requireSameSignIn(
 ): OAuthCredential {
   if (
     stored?.type === "oauth" &&
+    !haveDifferentIds(held, stored) &&
     (stored.accessToken === held.accessToken ||
       (held.refreshToken && stored.refreshToken === held.refreshToken) ||
       (stored.signInId && stored.signInId === signInIdOf(held)))
@@ -112,6 +128,10 @@ function requireSameSignIn(
     return stored;
   }
   throw new AuthError(SIGN_IN_CHANGED);
+}
+
+function haveDifferentIds(held: OAuthCredential, stored: OAuthCredential): boolean {
+  return Boolean(held.signInId && stored.signInId && held.signInId !== stored.signInId);
 }
 
 // A sign-in stored without an ID is named after the refresh token it is first renewed from, so a

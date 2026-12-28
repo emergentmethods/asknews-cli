@@ -10,7 +10,8 @@ export class OAuthRefusal extends AuthError {
   public constructor(
     message: string,
     public readonly status: number,
-    public readonly code?: string,
+    // Not `code`: the entrypoint reads that as the argument parser's and may exit silently.
+    public readonly oauthCode?: string,
   ) {
     super(message);
   }
