@@ -14,11 +14,14 @@ const CredentialSchema = z.discriminatedUnion("type", [
     refreshToken: z.string().optional(),
     expiresAt: z.string().datetime().optional(),
     scope: z.string().optional(),
+    // Names the sign-in across refreshes; absent until the first refresh of an older sign-in.
+    signInId: z.string().min(1).optional(),
     createdAt: z.string().datetime(),
   }),
 ]);
 
 export type StoredCredential = z.infer<typeof CredentialSchema>;
+export type OAuthCredential = Extract<StoredCredential, { type: "oauth" }>;
 
 export class CredentialStore {
   public constructor(private readonly configDir: string) {}

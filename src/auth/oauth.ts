@@ -1,9 +1,20 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import type { CliConfig } from "../lib/config.js";
 import { AuthError, NetworkError } from "../lib/errors.js";
-import type { StoredCredential } from "./store.js";
+import type { OAuthCredential } from "./store.js";
+
+export class OAuthRefusal extends AuthError {
+  public constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code?: string,
+  ) {
+    super(message);
+  }
+}
 
 const DiscoverySchema = z.object({
   device_authorization_endpoint: z.string().url(),
@@ -42,7 +53,7 @@ export interface DeviceLoginOptions {
 export async function deviceLogin(
   config: CliConfig,
   options: DeviceLoginOptions,
-): Promise<StoredCredential> {
+): Promise<OAuthCredential> {
   const discovery = await discover(config.authUrl, config.timeoutMs);
   const device = await postForm(discovery.device_authorization_endpoint, {
     client_id: config.oauthClientId,
@@ -78,7 +89,7 @@ export async function deviceLogin(
     });
     const payload = await response.json();
     if (response.ok) {
-      return toCredential(TokenSchema.parse(payload));
+      return { ...toCredential(TokenSchema.parse(payload)), signInId: randomUUID() };
     }
     const code = z.object({ error: z.string() }).safeParse(payload);
     if (!code.success) {
@@ -105,12 +116,18 @@ export async function deviceLogin(
 export async function refreshOAuth(
   config: CliConfig,
   refreshToken: string,
-): Promise<StoredCredential> {
+): Promise<OAuthCredential> {
   const discovery = await discover(config.authUrl, config.timeoutMs);
   const payload = await postForm(discovery.token_endpoint, {
     grant_type: "refresh_token",
     refresh_token: refreshToken,
     client_id: config.oauthClientId,
+  }).catch((error: unknown) => {
+    // A server failure says nothing about the sign-in, whatever error code its body carries.
+    if (error instanceof OAuthRefusal && error.status >= 500) {
+      throw new NetworkError(`OAuth request failed with HTTP ${error.status}`);
+    }
+    throw error;
   });
   const token = TokenSchema.parse(payload);
   return toCredential({
@@ -143,10 +160,13 @@ async function postForm(url: string, values: Record<string, string>): Promise<un
     const payload = await response.json();
     if (!response.ok) {
       const parsed = z.object({ error: z.string().optional() }).safeParse(payload);
-      throw new AuthError(
-        parsed.success && parsed.data.error
-          ? `OAuth request failed: ${parsed.data.error}`
+      const code = parsed.success ? parsed.data.error : undefined;
+      throw new OAuthRefusal(
+        code
+          ? `OAuth request failed: ${code}`
           : `OAuth request failed with HTTP ${response.status}`,
+        response.status,
+        code,
       );
     }
     return payload;
@@ -158,7 +178,7 @@ async function postForm(url: string, values: Record<string, string>): Promise<un
   }
 }
 
-function toCredential(token: z.infer<typeof TokenSchema>): StoredCredential {
+function toCredential(token: z.infer<typeof TokenSchema>): OAuthCredential {
   return {
     type: "oauth",
     accessToken: token.access_token,

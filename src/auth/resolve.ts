@@ -1,13 +1,23 @@
+import { createHash } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import type { CliConfig } from "../lib/config.js";
-import { AuthError } from "../lib/errors.js";
+import { AuthError, NetworkError } from "../lib/errors.js";
 import type { TokenRefresher } from "../lib/types.js";
-import { refreshOAuth } from "./oauth.js";
-import { CredentialStore, type StoredCredential } from "./store.js";
+import { OAuthRefusal, refreshOAuth } from "./oauth.js";
+import { CredentialStore, type OAuthCredential, type StoredCredential } from "./store.js";
+
+const SIGN_IN_ENDED = "Stored OAuth session expired. Run `asknews auth login` again.";
+const SIGN_IN_CHANGED =
+  "Stored AskNews sign-in changed while this command was running. Confirm which account or key to use, then run the command again.";
+
+// How long a refused refresh waits for another process to store the renewal that beat it.
+const RENEWAL_WAIT_MS = 2_000;
+const RENEWAL_POLL_MS = 100;
 
 export interface ResolvedCredential {
   token: string;
   source: "flag-or-env" | "stored-api-key" | "stored-oauth";
-  // Set only for stored OAuth sessions: forces a token refresh so the HTTP layer can retry a 401.
+  // Set only for stored OAuth sessions: renews the token so the HTTP layer can retry a 401.
   refresh?: TokenRefresher;
 }
 
@@ -23,45 +33,94 @@ export async function resolveCredential(config: CliConfig): Promise<ResolvedCred
   if (stored.type === "api_key") {
     return { token: stored.apiKey, source: "stored-api-key" };
   }
-  const credential = await renewableCredential(config, stored, store);
+  let signIn = isExpiring(stored) ? await renew(config, store, stored) : stored;
   return {
-    token: credential.accessToken,
+    token: signIn.accessToken,
     source: "stored-oauth",
-    refresh: () => forceRefresh(config),
+    refresh: async () => {
+      signIn = await renew(config, store, requireSameSignIn(signIn, await store.read()));
+      return signIn.accessToken;
+    },
   };
 }
 
-// Refresh against the latest stored refresh token (it may have rotated) and persist the result.
-// Returns null when the session can no longer be refreshed; the caller then surfaces the 401.
-async function forceRefresh(config: CliConfig): Promise<string | null> {
-  const store = new CredentialStore(config.configDir);
-  const stored = await store.read();
-  if (stored?.type !== "oauth" || !stored.refreshToken) {
-    return null;
+async function renew(
+  config: CliConfig,
+  store: CredentialStore,
+  signIn: OAuthCredential,
+): Promise<OAuthCredential> {
+  if (!signIn.refreshToken) {
+    throw new AuthError(SIGN_IN_ENDED);
   }
-  const refreshed = await refreshOAuth(config, stored.refreshToken);
-  if (refreshed.type !== "oauth") {
-    return null;
+  let refreshed: OAuthCredential;
+  try {
+    refreshed = await refreshOAuth(config, signIn.refreshToken);
+  } catch (error) {
+    if (
+      !(error instanceof OAuthRefusal) ||
+      (error.code !== "invalid_grant" && error.code !== "invalid_request")
+    ) {
+      throw error;
+    }
+    const replacement = await awaitReplacement(store, signIn);
+    if (replacement !== undefined) {
+      return requireSameSignIn(signIn, replacement);
+    }
+    if (error.code === "invalid_grant") {
+      throw new AuthError(SIGN_IN_ENDED);
+    }
+    throw new NetworkError(error.message);
   }
-  await store.write(refreshed);
-  return refreshed.accessToken;
+  // A login or logout may have run while the issuer answered; do not overwrite it.
+  requireSameSignIn(signIn, await store.read());
+  const renewed = { ...refreshed, signInId: signInIdOf(signIn) };
+  await store.write(renewed);
+  return renewed;
 }
 
-async function renewableCredential(
-  config: CliConfig,
-  credential: Extract<StoredCredential, { type: "oauth" }>,
+// The stored credential once it differs from the one held, or undefined if it never does.
+async function awaitReplacement(
   store: CredentialStore,
-): Promise<Extract<StoredCredential, { type: "oauth" }>> {
-  if (!credential.expiresAt || Date.parse(credential.expiresAt) > Date.now() + 60_000) {
-    return credential;
+  held: OAuthCredential,
+): Promise<StoredCredential | null | undefined> {
+  const deadline = Date.now() + RENEWAL_WAIT_MS;
+  do {
+    const stored = await store.read();
+    if (
+      stored?.type !== "oauth" ||
+      stored.accessToken !== held.accessToken ||
+      stored.refreshToken !== held.refreshToken
+    ) {
+      return stored;
+    }
+    await sleep(RENEWAL_POLL_MS);
+  } while (Date.now() < deadline);
+  return undefined;
+}
+
+// Never hands a command another account or credential than the sign-in it started with.
+function requireSameSignIn(
+  held: OAuthCredential,
+  stored: StoredCredential | null,
+): OAuthCredential {
+  if (
+    stored?.type === "oauth" &&
+    (stored.accessToken === held.accessToken ||
+      (held.refreshToken && stored.refreshToken === held.refreshToken) ||
+      (stored.signInId && stored.signInId === signInIdOf(held)))
+  ) {
+    return stored;
   }
-  if (!credential.refreshToken) {
-    throw new AuthError("Stored OAuth session expired. Run `asknews auth login` again.");
-  }
-  const refreshed = await refreshOAuth(config, credential.refreshToken);
-  if (refreshed.type !== "oauth") {
-    throw new AuthError("OAuth refresh returned an invalid credential");
-  }
-  await store.write(refreshed);
-  return refreshed;
+  throw new AuthError(SIGN_IN_CHANGED);
+}
+
+// A sign-in stored without an ID is named after the refresh token it is first renewed from, so a
+// process still holding that token recognises the renewal.
+function signInIdOf({ signInId, refreshToken }: OAuthCredential): string | undefined {
+  if (signInId) return signInId;
+  return refreshToken ? createHash("sha256").update(refreshToken).digest("hex") : undefined;
+}
+
+function isExpiring({ expiresAt }: OAuthCredential): boolean {
+  return expiresAt !== undefined && Date.parse(expiresAt) <= Date.now() + 60_000;
 }

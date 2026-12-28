@@ -359,18 +359,15 @@ function startIdleTimeout(
   };
 }
 
-// On a 401, refresh the token once and retry. If the refresh yields no token (no refresh token, or
-// the refresh itself fails), keep the original 401 response so the caller surfaces it unchanged.
+// On a 401, refresh the token once and retry. A failed refresh throws its own error, which says
+// more than the 401 does.
 async function retryWithRefreshedToken(
   init: RequestInit,
   refresh: TokenRefresher,
   unauthorized: Response,
   send: (init: RequestInit) => Promise<Response>,
 ): Promise<Response> {
-  const token = await refresh().catch(() => null);
-  if (!token) {
-    return unauthorized;
-  }
+  const token = await refresh();
   // Do not leave an unread 401 body/socket alive while issuing the one auth retry.
   await unauthorized.body?.cancel().catch(() => {});
   const headers = new Headers(init.headers);

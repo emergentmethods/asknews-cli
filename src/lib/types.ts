@@ -4,9 +4,9 @@ export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
 export type HttpMethod = "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
 
-// Refreshes the stored OAuth access token and returns the new token, or null when no refresh is
-// possible. Used by the HTTP layer to retry once after a 401 (token revoked before its expiry).
-export type TokenRefresher = () => Promise<string | null>;
+// Refreshes the stored OAuth access token and returns the new token, or throws saying why it
+// cannot. Used by the HTTP layer to retry once after a 401 (token revoked before its expiry).
+export type TokenRefresher = () => Promise<string>;
 
 export type ParameterLocation = "header" | "path" | "query";
 
