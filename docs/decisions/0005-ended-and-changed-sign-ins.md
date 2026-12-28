@@ -30,7 +30,8 @@ The refresh rule is the same before a request and after a `401`:
 - A stored credential that differs from the one a command holds is used only if it is a renewal of
   the same sign-in. Otherwise, including when that cannot be told, the command stops and reports
   that the stored sign-in changed (exit 3). This also applies to a refresh that succeeds after the
-  stored credential was replaced: its result is not written.
+  stored credential was replaced: its result is not written. Two different sign-in IDs always mean
+  a changed sign-in, even when a token matches.
 - On `invalid_grant` or `invalid_request`, the CLI rereads the stored credential for up to two
   seconds in case another process is renewing it. If nothing changed, `invalid_grant` means the
   sign-in ended (exit 3) and `invalid_request` is temporary (exit 4).
@@ -43,5 +44,6 @@ A refresh never deletes the stored credential. API keys are never refreshed.
 ## Consequences
 
 A command whose refresh after a `401` fails now exits 3 or 4 where it exited 5. An older CLI
-release ignores `signInId` and drops it when it refreshes, after which a concurrent newer process
-reports a changed sign-in instead of guessing. Refreshes are still not serialized across processes.
+release ignores `signInId` and drops it when it refreshes. A concurrent newer process can then
+recognize the sign-in only by a token it still shares with the stored one, and otherwise reports a
+changed sign-in instead of guessing. Refreshes are still not serialized across processes.
