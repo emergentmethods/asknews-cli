@@ -1,6 +1,6 @@
 ---
 name: asknews-cli
-description: Use the AskNews CLI for current or historical news retrieval, story tracking, multi-source DeepNews research, web/Reddit/Wikipedia/X search, alerts, and any customer-facing AskNews API operation. Use when an agent needs sourced real-world information, news context, structured AskNews data, or safe AskNews automation.
+description: Use the AskNews CLI for current or historical news retrieval, top stories, multi-source DeepNews research, web/Reddit/Wikipedia/X search, alerts, and any customer-facing AskNews API operation. Use when an agent needs sourced real-world information, news context, structured AskNews data, or safe AskNews automation.
 ---
 
 # AskNews CLI
@@ -117,8 +117,8 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
 - Unknown option or validation error: inspect the exact command's `--help`; do not guess enum values.
 - A command or option listed in this skill is unknown: the `asknews` on the PATH may be
   older than 0.3.4. Check `asknews --version` and look for a newer copy (`which -a asknews`,
-  `~/.local/bin`, `bin` under `npm prefix -g`). Use a newer copy by its full path, otherwise continue
-  with the old one, and name the old copy's version and path in the answer. Do not upgrade or remove
+  `~/.local/bin`, `bin` under `npm prefix -g`). Use a newer copy by its full path, else use the old
+  one's `--help`, and name the old copy's version and path in the answer. Do not upgrade or remove
   anything unless the user asks.
 - `Stored OAuth session expired` (the sign-in has ended) or `Stored AskNews sign-in changed`, both
   exit code `3`: stop and ask the user before doing anything else. Run `asknews auth login` or repeat

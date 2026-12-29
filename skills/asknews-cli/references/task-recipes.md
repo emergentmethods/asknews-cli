@@ -103,8 +103,8 @@ asknews research "question" --stream true --output jsonl
 ```
 
 Keep default depth for an initial answer. Increase search/depth parameters only when the user wants
-more exhaustive research and accepts the added time/cost. Preserve returned citations. Do not claim
-that model-generated synthesis is itself a primary source.
+more exhaustive research; it adds time and cost. Preserve returned citations. Do not claim that
+model-generated synthesis is itself a primary source.
 
 ## Web, Reddit, Wikipedia, and X
 
@@ -159,7 +159,7 @@ asknews alerts list --output json
 Before any create/update/delete/run/send operation:
 
 1. Run its `--help`.
-2. Determine whether it is mutating or high-cost.
+2. Determine whether it is mutating.
 3. Show the user the target, material parameters, and effect.
 4. Obtain clear authorization.
 5. Execute once with structured output and the required `--yes`.

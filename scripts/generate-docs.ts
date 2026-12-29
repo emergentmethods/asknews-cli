@@ -141,7 +141,7 @@ if (publicSkillOutput) {
           {
             name: "asknews-cli",
             description:
-              "Use the AskNews CLI for sourced news retrieval, story tracking, DeepNews research, public API operations, and safe AskNews automation.",
+              "Use the AskNews CLI for sourced news retrieval, top stories, DeepNews research, public API operations, and safe AskNews automation.",
             files,
           },
         ],
