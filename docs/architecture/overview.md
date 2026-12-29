@@ -52,5 +52,6 @@ operation default, including shorter or longer research budgets.
   and the scoped dispatcher's connections are cleaned up on success and failure.
 
 Timeouts and transport failures remain network errors (exit 4), distinct from API refusals
-(exit 5 for 4xx, exit 6 for 5xx). A timeout cannot establish whether the server continued work;
-retrying an expensive operation manually may incur another charge.
+(exit 5 for 4xx, exit 6 for 5xx); a `401` whose token refresh fails exits 3 or 4. A timeout cannot
+establish whether the server continued work; retrying an expensive operation manually may incur
+another charge.

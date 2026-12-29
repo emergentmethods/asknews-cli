@@ -237,9 +237,7 @@ describe("HTTP operation integration", () => {
       noColor: true,
     } satisfies CliConfig;
 
-    await expect(
-      executeRawRequest(config, "stale_token", "GET", "ok", undefined, async () => null),
-    ).rejects.toMatchObject({
+    await expect(executeRawRequest(config, "stale_token", "GET", "ok")).rejects.toMatchObject({
       message: "AskNews API returned 401: Unauthorized",
       status: 401,
     });

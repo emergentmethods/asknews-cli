@@ -87,7 +87,10 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
 ## Failure handling
 
 - Unknown option or validation error: inspect the exact command's `--help`; do not guess enum values.
-- `401`: authentication is absent or expired; recheck `auth status`.
+- `Stored OAuth session expired` (the sign-in has ended) or `Stored AskNews sign-in changed`, both
+  exit code `3`: stop and ask the user before doing anything else. Run `asknews auth login` or repeat
+  the command only after they agree. Never switch to another credential, account, or API key.
+- API `401` (exit code `5`): authentication refused, not proof the sign-in ended; recheck `auth status`.
 - `403`: the account or plan may not permit the operation; do not evade the restriction.
 - `429`: report rate limiting and respect retry guidance; do not loop aggressively.
 - Timeout or transient server error: retry read-only work at most once unless the user asks for

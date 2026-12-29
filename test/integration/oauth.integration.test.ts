@@ -88,6 +88,7 @@ describe("OAuth device flow integration", () => {
       accessToken: "access",
       refreshToken: "refresh",
       scope: "openid news",
+      signInId: expect.any(String),
     });
     expect(prompts).toEqual([
       { verificationUri: `${origin}/verify`, userCode: "ABCD-EFGH", expiresIn: 30 },

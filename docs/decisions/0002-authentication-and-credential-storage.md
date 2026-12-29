@@ -1,6 +1,6 @@
 # 0002 — OAuth and credential storage
 
-**Status:** Accepted · **Date:** 2026-06-22 · **Supersedes / Superseded by:** —
+**Status:** Accepted · **Date:** 2026-06-22 · **Supersedes / Superseded by:** "Token refresh" superseded by 0005
 
 ## Context
 
