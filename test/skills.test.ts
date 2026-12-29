@@ -33,12 +33,8 @@ describe("agent skill installation", () => {
     expect(prose).toContain(
       "always say so in the answer, with its version and path, even when a newer copy worked",
     );
-    expect(prose).toContain("before running a 5-credit search");
     expect(prose).toContain("`stories list` costs 10 credits");
-    expect(prose).toContain(
-      "before every search or run that costs more than 1 credit, DeepNews and each repeat included",
-    );
-    expect(prose).toContain("named that command for that run or approved its cost");
+    expect(prose).toContain("do not stop to ask about cost");
   });
 
   test("uses ASKNEWS_AGENT_HOME for global installation", async () => {

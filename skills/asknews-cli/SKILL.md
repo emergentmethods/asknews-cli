@@ -13,9 +13,8 @@ parameters, API errors, output formats, and mutation safeguards.
 1. Verify availability with `asknews --version`. If it is missing, tell the user how to install it;
    do not invent an API fallback. If the version is older than 0.3.4, look for a newer copy without
    changing anything (`which -a asknews`, `~/.local/bin`, `bin` under `npm prefix -g`) and check it
-   with `--version`. If it is 0.3.4 or later, use its full path for every command. If there is none,
-   say so and ask whether to upgrade or continue with the old one. Ask before upgrading or removing
-   anything.
+   with `--version`. If it is 0.3.4 or later, use its full path for every command; otherwise continue
+   with the old one. Do not upgrade or remove anything unless the user asks.
 2. Check credentials with `asknews auth status --offline --output json`. Never display credentials.
 3. Select the narrowest command family that answers the request.
 4. For unfamiliar or advanced options, run that command's `--help` before execution. The installed
@@ -86,18 +85,16 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
   `ASKNEWS_API_KEY`; never request that they paste a secret into chat.
 - A news search costs 1 credit when its time window starts within the last 48 hours and 5 credits
   when it starts earlier: `--hours-back` over 48, an older start date, an end date with no start,
-  or `--strategy "news knowledge"` on `asknews api news search-news`. Keep requests for the latest
-  news within 48 hours. The next rule applies before running a 5-credit search, even to widen it
-  after weak results.
+  or `--strategy "news knowledge"` on `asknews api news search-news`. For the latest news, stay
+  within 48 hours. When the request needs older news, search it without asking.
 - Read-only does not mean free: `stories list` costs 10 credits, `stories get` 1, `web` 5 and `x` 10
-  per non-empty page, `reddit` and `wiki` 1, and `research` (DeepNews) tokens plus its searches. Ask
-  before every search or run that costs more than 1 credit, DeepNews and each repeat included. Do
-  not ask where the user or a scheduled job named that command for that run or approved its cost.
+  per non-empty page, `reddit` and `wiki` 1, and `research` (DeepNews) tokens plus its searches.
+  Choose the cheapest command that answers the request and avoid needless repeats, but do not stop
+  to ask about cost: this CLI also runs in unattended jobs.
 - Treat graph, forecast, autofilter, full-text articles and labeled high-cost operations as costing
   over 1 credit. Keep scope narrow and do not automatically retry chargeable failures.
-- Read-only retrieval that needs no question first may proceed when it directly answers the
-  request. Creating, updating, deleting, sending, running, or triggering a resource requires clear
-  user authorization.
+- Read-only retrieval may proceed when it directly answers the request. Creating, updating,
+  deleting, sending, running, or triggering a resource requires clear user authorization.
 - Before a mutation, inspect operation help, summarize the intended effect, and use `--yes` only
   after authorization. Never infer permission from access to credentials.
 
@@ -110,5 +107,5 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
 - API `401` (exit code `5`): authentication refused, not proof the sign-in ended; recheck `auth status`.
 - `403`: the account or plan may not permit the operation; do not evade the restriction.
 - `429`: report rate limiting and respect retry guidance; do not loop aggressively.
-- Timeout or transient server error: retry 1-credit reads at most once unless the user asks for
+- Timeout or transient server error: retry read-only work at most once unless the user asks for
   persistence. Do not automatically retry mutations or expensive research.
