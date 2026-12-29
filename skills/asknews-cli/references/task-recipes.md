@@ -20,7 +20,7 @@ asknews news search "query" \
   --output json
 ```
 
-For a specific window:
+For a specific window (5 credits when it starts more than 48 hours ago, so ask the user first):
 
 ```bash
 asknews news search "query" \

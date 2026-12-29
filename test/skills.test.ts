@@ -27,6 +27,8 @@ describe("agent skill installation", () => {
     expect(skill).toContain("Stored OAuth session expired");
     expect(skill).toContain("Stored AskNews sign-in changed");
     expect(skill).toContain("Never switch to another credential, account, or API key");
+    expect(skill).toContain("older than 0.3.4");
+    expect(skill).toContain("before running a 5-credit search");
   });
 
   test("uses ASKNEWS_AGENT_HOME for global installation", async () => {

@@ -11,7 +11,10 @@ parameters, API errors, output formats, and mutation safeguards.
 ## Workflow
 
 1. Verify availability with `asknews --version`. If it is missing, tell the user how to install it;
-   do not invent an API fallback.
+   do not invent an API fallback. If the version is older than 0.3.4, an older copy may come first
+   on the PATH, so tell the user. Look for a newer copy without changing anything (`which -a asknews`,
+   `~/.local/bin`, `bin` under `npm prefix -g`) and use it by its full path. Ask before upgrading or
+   removing anything.
 2. Check credentials with `asknews auth status --offline --output json`. Never display credentials.
 3. Select the narrowest command family that answers the request.
 4. For unfamiliar or advanced options, run that command's `--help` before execution. The installed
@@ -77,6 +80,10 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
   arguments can appear in process listings and shell history.
 - If credentials are absent, ask the user to run `asknews auth login` or configure
   `ASKNEWS_API_KEY`; never request that they paste a secret into chat.
+- A news search costs 1 credit when its time window starts within the last 48 hours and 5 credits
+  when it starts earlier: `--hours-back` over 48, an older start date, an end date with no start,
+  or `--strategy "news knowledge"`. Keep requests for the latest news within 48 hours. Ask the
+  user before running a 5-credit search, including when widening the window after weak results.
 - Treat historical search, DeepNews, web search, graph, forecast, and explicitly labeled high-cost
   operations as billable. Keep scope narrow and do not automatically retry chargeable failures.
 - Read-only retrieval may proceed when it directly answers the request. Creating, updating,
