@@ -11,17 +11,19 @@ parameters, API errors, output formats, and mutation safeguards.
 ## Workflow
 
 1. Verify availability with `asknews --version`. If it is missing, tell the user how to install it;
-   do not invent an API fallback. If the version is older than 0.3.4, an older copy may come first
-   on the PATH, so tell the user. Look for a newer copy without changing anything (`which -a asknews`,
-   `~/.local/bin`, `bin` under `npm prefix -g`) and use it by its full path. Ask before upgrading or
-   removing anything.
+   do not invent an API fallback. If the version is older than 0.3.4, look for a newer copy without
+   changing anything (`which -a asknews`, `~/.local/bin`, `bin` under `npm prefix -g`) and check it
+   with `--version`. If it is 0.3.4 or later, use its full path for every command. If there is none,
+   say so and ask whether to upgrade or continue with the old one. Ask before upgrading or removing
+   anything.
 2. Check credentials with `asknews auth status --offline --output json`. Never display credentials.
 3. Select the narrowest command family that answers the request.
 4. For unfamiliar or advanced options, run that command's `--help` before execution. The installed
    help is authoritative because it is generated from the current OpenAPI schema.
 5. Start with a small result set, inspect structured output, then broaden only when needed.
 6. Report the answer with dates and source provenance. Distinguish retrieved facts from your own
-   synthesis.
+   synthesis. If step 1 found an older `asknews`, always say so in the answer, with its version and
+   path, even when a newer copy worked.
 
 ## Select the command
 
@@ -82,12 +84,14 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
   `ASKNEWS_API_KEY`; never request that they paste a secret into chat.
 - A news search costs 1 credit when its time window starts within the last 48 hours and 5 credits
   when it starts earlier: `--hours-back` over 48, an older start date, an end date with no start,
-  or `--strategy "news knowledge"`. Keep requests for the latest news within 48 hours. Ask the
-  user before running a 5-credit search, including when widening the window after weak results.
+  or `--strategy "news knowledge"` on `asknews api news search-news`. Keep requests for the latest
+  news within 48 hours. Ask the user before running a 5-credit search, including when widening the
+  window after weak results.
 - Treat historical search, DeepNews, web search, graph, forecast, and explicitly labeled high-cost
   operations as billable. Keep scope narrow and do not automatically retry chargeable failures.
-- Read-only retrieval may proceed when it directly answers the request. Creating, updating,
-  deleting, sending, running, or triggering a resource requires clear user authorization.
+- Read-only retrieval, other than a 5-credit search, may proceed when it directly answers the
+  request. Creating, updating, deleting, sending, running, or triggering a resource requires clear
+  user authorization.
 - Before a mutation, inspect operation help, summarize the intended effect, and use `--yes` only
   after authorization. Never infer permission from access to credentials.
 
