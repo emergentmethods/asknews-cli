@@ -30,9 +30,7 @@ describe("agent skill installation", () => {
     expect(skill).toContain("older than 0.3.4");
     const prose = skill.replace(/\s+/g, " ");
     expect(prose).toContain("not a way to track one company or person");
-    expect(prose).toContain(
-      "always say so in the answer, with its version and path, even when a newer copy worked",
-    );
+    expect(prose).toContain("name the old copy's version and path in the answer");
     expect(prose).toContain("`stories list` costs 10 credits");
     expect(prose).toContain("do not stop to ask about cost");
   });

@@ -10,19 +10,17 @@ parameters, API errors, output formats, and mutation safeguards.
 
 ## Workflow
 
-1. Verify availability with `asknews --version`. If it is missing, tell the user how to install it;
-   do not invent an API fallback. If the version is older than 0.3.4, look for a newer copy without
-   changing anything (`which -a asknews`, `~/.local/bin`, `bin` under `npm prefix -g`) and check it
-   with `--version`. If it is 0.3.4 or later, use its full path for every command; otherwise continue
-   with the old one. Do not upgrade or remove anything unless the user asks.
-2. Check credentials with `asknews auth status --offline --output json`. Never display credentials.
-3. Select the narrowest command family that answers the request.
-4. For unfamiliar or advanced options, run that command's `--help` before execution. The installed
-   help is authoritative because it is generated from the current OpenAPI schema.
-5. Start with a small result set, inspect structured output, then broaden only when needed.
-6. Report the answer with dates and source provenance. Distinguish retrieved facts from your own
-   synthesis. If step 1 found an older `asknews`, always say so in the answer, with its version and
-   path, even when a newer copy worked.
+1. Select the narrowest command family that answers the request. When the request has several
+   parts, each part gets its own command, in the order the user gave.
+2. Run it directly. Do not start with `--version`, `auth status`, or `--help`: a missing install,
+   missing credentials, or a wrong option is reported by the command itself, with what to do next.
+   If `asknews` is not installed, tell the user how to install it; do not invent an API fallback.
+3. Run a command's `--help` when you need an option that is not listed under "Common options", or
+   after a validation error. The installed help is authoritative because it is generated from the
+   current OpenAPI schema.
+4. Start with a small result set, inspect structured output, then broaden only when needed.
+5. Report the answer with dates and source provenance. Distinguish retrieved facts from your own
+   synthesis.
 
 ## Select the command
 
@@ -31,7 +29,9 @@ parameters, API errors, output formats, and mutation safeguards.
 | Current or historical articles, and anything about a company, person, brand or product | `asknews news search` |
 | The most newsworthy world events, clustered into high-level narratives | `asknews stories list` (10 credits) to find the cluster, then `stories get <uuid>` for how it developed |
 | A synthesized answer across multiple sources | `asknews research` |
-| Live web, Reddit, Wikipedia, or X (Twitter) context | `asknews web`, `asknews reddit`, `asknews wiki`, `asknews x` |
+| Background, a definition, or how something works | `asknews wiki` |
+| An organization's own page, or a page the user names | `asknews web` with `--domains` |
+| What people are saying on Reddit or X (Twitter) | `asknews reddit`, `asknews x` |
 | Existing monitoring configuration | `asknews alerts` |
 | A less common public API capability | `asknews api list`, then a generated command |
 | An API path with no generated command | `asknews request` as a last resort |
@@ -42,13 +42,27 @@ they are high-level narratives, not a way to track one company or person. Use De
 synthesis is requested or materially useful; it is slower and potentially more expensive than
 retrieval.
 
+## Common options
+
+| Command | Options |
+| --- | --- |
+| `news search "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--languages en`, `--countries US`, `--categories Technology`, `--domain-url`, `--bad-domain-url`, `--string-guarantee "<exact name>"`, `--podcasts none` |
+| `stories list --query "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--sort-by` |
+| `stories get <uuid>` | `--max-updates`, `--max-articles` |
+| `web "<query>"` | `--domains`, `--start-datetime`, `--end-datetime`, `--hours-back` |
+| `wiki "<query>"`, `reddit "<query>"` | `--limit` |
+| `x "<expression>"` | `--start-datetime`, `--end-datetime`, `--lookback` (hours) |
+
+Datetimes are ISO 8601 in UTC, such as `2026-01-31T00:00:00Z`.
+
 ## Output and context discipline
 
 - Use `--output json` for agent inspection and transformation.
 - Use `--output jsonl` with `--stream` when incremental DeepNews events are useful.
 - Use human/table output only for a person reading the terminal.
 - Result data is on stdout; diagnostics are on stderr. Do not parse diagnostics as data.
-- Begin with `--limit 5` for article or story discovery unless the user requests broader coverage.
+- When the user asks for a number of items, pass that number as `--limit`. Otherwise begin with
+  `--limit 5` for article or story discovery.
 - Prefer exact UTC timestamps or explicit lookback windows for time-sensitive work.
 - Preserve source names, URLs, publication dates, article/story IDs, and citations needed to audit
   the answer. Do not paste the entire raw response when a concise synthesis is enough.
@@ -101,6 +115,11 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
 ## Failure handling
 
 - Unknown option or validation error: inspect the exact command's `--help`; do not guess enum values.
+- A command or option listed in this skill is unknown: the `asknews` on the PATH may be
+  older than 0.3.4. Check `asknews --version` and look for a newer copy (`which -a asknews`,
+  `~/.local/bin`, `bin` under `npm prefix -g`). Use a newer copy by its full path, otherwise continue
+  with the old one, and name the old copy's version and path in the answer. Do not upgrade or remove
+  anything unless the user asks.
 - `Stored OAuth session expired` (the sign-in has ended) or `Stored AskNews sign-in changed`, both
   exit code `3`: stop and ask the user before doing anything else. Run `asknews auth login` or repeat
   the command only after they agree. Never switch to another credential, account, or API key.
