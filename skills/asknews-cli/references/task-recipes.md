@@ -46,10 +46,11 @@ When answering from articles:
 - Preserve URLs and source names for citations.
 - State the search window when freshness matters.
 
-## Stories and event tracking
+## Stories: the most newsworthy events
 
-Use stories for event-level context; for what happened to a company on given dates, start with
-`news search`. It is a two-step surface:
+Use stories to understand the most newsworthy events, clustered into high-level narratives.
+Do not use them to research or track a company, person, brand or product: use `news search`.
+Stories are a two-step surface:
 
 ```bash
 asknews stories list --query "event" --start-datetime 2026-09-22T00:00:00Z --limit 5 --output json
@@ -66,7 +67,7 @@ asknews stories get STORY_ID --output json
 Time bounds on `stories list`: `--hours-back N` for a lookback, or `--start-datetime` /
 `--end-datetime` with an ISO 8601 datetime. `--start-timestamp` / `--end-timestamp` are the API's
 own names and take Unix seconds (an ISO datetime is accepted there too). Use `--sort-by relevance`
-for a query and time/coverage sorting for broad monitoring. Confirm sort values with
+for a query and time/coverage sorting for an overview of top events. Confirm sort values with
 `asknews stories list --help`.
 
 Do not confuse a story update timestamp with the publication time of every underlying article.

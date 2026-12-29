@@ -29,17 +29,19 @@ parameters, API errors, output formats, and mutation safeguards.
 
 | Need | Use |
 | --- | --- |
-| Individual current or historical articles, or what happened to a company on given dates | `asknews news search` |
-| Clustered narratives and evolving events | `asknews stories list` (10 credits) to find the cluster, then `stories get <uuid>` for how it developed |
+| Current or historical articles, and anything about a company, person, brand or product | `asknews news search` |
+| The most newsworthy world events, clustered into high-level narratives | `asknews stories list` (10 credits) to find the cluster, then `stories get <uuid>` for how it developed |
 | A synthesized answer across multiple sources | `asknews research` |
 | Live web, Reddit, Wikipedia, or X (Twitter) context | `asknews web`, `asknews reddit`, `asknews wiki`, `asknews x` |
 | Existing monitoring configuration | `asknews alerts` |
 | A less common public API capability | `asknews api list`, then a generated command |
 | An API path with no generated command | `asknews request` as a last resort |
 
-Use article search when the user needs evidence or a source set. Use stories when they need the
-shape and development of an event. Use DeepNews only when synthesis is requested or materially
-useful; it is slower and potentially more expensive than retrieval.
+Use article search when the user needs evidence or a source set, and to research or track a
+company, person, brand or product. Use stories only to understand the most newsworthy events:
+they are high-level narratives, not a way to track one company or person. Use DeepNews only when
+synthesis is requested or materially useful; it is slower and potentially more expensive than
+retrieval.
 
 ## Output and context discipline
 
