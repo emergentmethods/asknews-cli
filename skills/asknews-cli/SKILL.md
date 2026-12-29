@@ -29,8 +29,8 @@ parameters, API errors, output formats, and mutation safeguards.
 
 | Need | Use |
 | --- | --- |
-| Individual current or historical articles | `asknews news search` |
-| Clustered narratives and evolving events | `asknews stories list` to find the cluster, then `stories get <uuid>` for how it developed |
+| Individual current or historical articles, or what happened to a company on given dates | `asknews news search` |
+| Clustered narratives and evolving events | `asknews stories list` (10 credits) to find the cluster, then `stories get <uuid>` for how it developed |
 | A synthesized answer across multiple sources | `asknews research` |
 | Live web, Reddit, Wikipedia, or X (Twitter) context | `asknews web`, `asknews reddit`, `asknews wiki`, `asknews x` |
 | Existing monitoring configuration | `asknews alerts` |
@@ -87,9 +87,14 @@ reference. These files are generated from the same Commander/OpenAPI metadata as
   or `--strategy "news knowledge"` on `asknews api news search-news`. Keep requests for the latest
   news within 48 hours. Ask the user before running a 5-credit search, including when widening the
   window after weak results.
+- Read-only does not mean free: `stories list` costs 10 credits, `stories get` 1, `web` 5 and `x` 10
+  per non-empty page, `reddit` and `wiki` 1, and `research` (DeepNews) tokens plus its searches. Ask
+  before every search or run that costs more than 1 credit, DeepNews and each repeat included. Do
+  not ask where the user, or a scheduled job's instructions, already asked for that command or
+  approved its cost.
 - Treat historical search, DeepNews, web search, graph, forecast, and explicitly labeled high-cost
   operations as billable. Keep scope narrow and do not automatically retry chargeable failures.
-- Read-only retrieval, other than a 5-credit search, may proceed when it directly answers the
+- Read-only retrieval that needs no question first may proceed when it directly answers the
   request. Creating, updating, deleting, sending, running, or triggering a resource requires clear
   user authorization.
 - Before a mutation, inspect operation help, summarize the intended effect, and use `--yes` only

@@ -28,10 +28,16 @@ describe("agent skill installation", () => {
     expect(skill).toContain("Stored AskNews sign-in changed");
     expect(skill).toContain("Never switch to another credential, account, or API key");
     expect(skill).toContain("older than 0.3.4");
-    expect(skill.replace(/\s+/g, " ")).toContain(
+    const prose = skill.replace(/\s+/g, " ");
+    expect(prose).toContain(
       "always say so in the answer, with its version and path, even when a newer copy worked",
     );
-    expect(skill).toContain("before running a 5-credit search");
+    expect(prose).toContain("before running a 5-credit search");
+    expect(prose).toContain("`stories list` costs 10 credits");
+    expect(prose).toContain(
+      "before every search or run that costs more than 1 credit, DeepNews and each repeat included",
+    );
+    expect(prose).toContain("already asked for that command or approved its cost");
   });
 
   test("uses ASKNEWS_AGENT_HOME for global installation", async () => {
