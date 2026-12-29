@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.4](https://github.com/emergentmethods/asknews-cli/compare/v0.3.3...v0.3.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* Say clearly when a browser sign-in has ended or changed ([#20](https://github.com/emergentmethods/asknews-cli/issues/20)) ([4aafb04](https://github.com/emergentmethods/asknews-cli/commit/4aafb04cd0e3bb5b11db390ea50d46de21d50ac1))
+* Tell agents in the skill to run commands directly ([#19](https://github.com/emergentmethods/asknews-cli/issues/19)) ([fbd56ad](https://github.com/emergentmethods/asknews-cli/commit/fbd56ad4dd762cd1ad2af49fa4331f647356e7a0))
+
 ## [0.3.3](https://github.com/emergentmethods/asknews-cli/compare/v0.3.2...v0.3.3) (2026-10-31)
 
 
