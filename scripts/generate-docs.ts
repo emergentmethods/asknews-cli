@@ -12,6 +12,10 @@ import type {
 import { escapeMdx } from "./mdx.js";
 
 const manifest = manifestJson as OperationManifest;
+// Deprecated: the command stays callable, but the reference does not advertise it.
+const documented = manifest.operations.filter(
+  (operation) => operation.operationId !== "get_chat_completions",
+);
 const program = buildCli();
 const commandDocsRoot = resolve("docs/commands");
 const commandRoutesRoot = join(commandDocsRoot, "routes");
@@ -83,12 +87,12 @@ for (const route of program.commands.filter((command) => command.name() !== "api
   routePages.set(route.name(), renderCommanderRoute(route));
 }
 routePages.set("api", renderApiOverview());
-for (const tag of [...new Set(manifest.operations.map((operation) => operation.tag))]) {
+for (const tag of [...new Set(documented.map((operation) => operation.tag))]) {
   routePages.set(
     `api-${tag}`,
     renderApiTag(
       tag,
-      manifest.operations.filter((operation) => operation.tag === tag),
+      documented.filter((operation) => operation.tag === tag),
     ),
   );
 }
@@ -167,7 +171,7 @@ function renderCommandIndex(pages: Map<string, string>): string {
   return [
     "---",
     "title: CLI command reference",
-    "description: Complete generated reference for AskNews CLI commands",
+    "description: Generated reference for AskNews CLI commands",
     "---",
     "",
     "# CLI command reference",
@@ -230,9 +234,9 @@ function renderApiOverview(): string {
     "",
     "## API groups",
     "",
-    ...[...new Set(manifest.operations.map((operation) => operation.tag))].map(
+    ...[...new Set(documented.map((operation) => operation.tag))].map(
       (tag) =>
-        `- [\`asknews api ${tag}\`](api-${tag}) — ${manifest.operations.filter((operation) => operation.tag === tag).length} operations`,
+        `- [\`asknews api ${tag}\`](api-${tag}) — ${documented.filter((operation) => operation.tag === tag).length} operations`,
     ),
     "",
     "Use `asknews api <group> <operation> --help` for the installed schema and exact enums.",

@@ -51,48 +51,6 @@ Deep research into real-time news, archive news, and Google.
 Use direct kebab-case body options, `--body '{...}'`, or `--body @request.json`.
 Direct body options override values supplied through `--body`.
 
-### `asknews api chat get-chat-completions`
-
-Get the chat completions for a given user message. This endpoint follows the
-OpenAI API spec. It includes a couple extra params, which include:
-
-- **journalist_mode**: Whether to activate an auto prompt that is more keen on AP styling,
-citations, and fair reporting. Setting to false, you get a vanilla LLM with the news pre
-added to the system prompt. No other prompting.
-- **inline_citations**: Decides how you want the bot to cite sources. It can use brackets,
-or it can also include the markdown with URL automatically.
-- **asknews_watermark**: Whether to include the AskNews watermark in the response.
-
-- Request: `POST /v1/openai/chat/completions`
-- Operation ID: `get_chat_completions`
-- Safety: `high-cost`
-
-**Request body fields:**
-
-| Option | Type | Required | Description |
-| --- | --- | --- | --- |
-| `--model` | string | no | Default: `"gpt-4o-mini"`. |
-| `--messages` | array<object> | yes |  |
-| `--temperature` | number | no | Default: `0.9`. |
-| `--top-p` | number | no | Default: `1`. |
-| `--n` | integer | no | Default: `1`. |
-| `--stream` | boolean | no | Default: `false`. |
-| `--stop` | string or array or null | no |  |
-| `--max-tokens` | integer | no | Default: `9999`. |
-| `--presence-penalty` | integer | no | Default: `0`. |
-| `--frequency-penalty` | integer | no | Default: `0`. |
-| `--thread-id` | string or null | no |  |
-| `--user` | string or null | no |  |
-| `--inline-citations` | string | no | Choices: numbered, markdown_link, none. Default: `"markdown_link"`. |
-| `--append-references` | boolean | no | Default: `true`. |
-| `--journalist-mode` | boolean | no | Default: `true`. |
-| `--asknews-watermark` | boolean | no | Default: `true`. |
-| `--conversational-awareness` | boolean | no | Default: `true`. |
-| `--filter-params` | object or null | no |  |
-
-Use direct kebab-case body options, `--body '{...}'`, or `--body @request.json`.
-Direct body options override values supplied through `--body`.
-
 ### `asknews api chat list-deepnews-models`
 
 List the available DeepNews models with their public type (standard/lite/advanced).

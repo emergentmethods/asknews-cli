@@ -1,6 +1,6 @@
 ---
 title: CLI command reference
-description: Complete generated reference for AskNews CLI commands
+description: Generated reference for AskNews CLI commands
 ---
 
 # CLI command reference
