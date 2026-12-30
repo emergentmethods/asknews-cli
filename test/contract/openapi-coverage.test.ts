@@ -1,3 +1,5 @@
+import { readdir, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { DEFAULT_SCOPES } from "../../src/commands/auth.js";
 import schema from "../../src/generated/openapi.json" with { type: "json" };
@@ -53,6 +55,24 @@ describe("OpenAPI coverage contract", () => {
     const generatedIds = manifest.operations.map((operation) => operation.operationId);
     expect(new Set(generatedIds).size).toBe(generatedIds.length);
     expect(generatedIds.sort()).toEqual(schemaIds.sort());
+  });
+
+  test.each([
+    "docs/commands/routes",
+    "skills/asknews-cli/references/commands",
+  ])("%s omits only the deprecated chat completions operation", async (directory) => {
+    const documentedIds: string[] = [];
+    for (const page of await readdir(resolve(directory))) {
+      if (!page.startsWith("api-")) continue;
+      const content = await readFile(resolve(directory, page), "utf8");
+      for (const match of content.matchAll(/^- Operation ID: `(.+)`$/gm)) {
+        documentedIds.push(String(match[1]));
+      }
+    }
+    const expectedIds = manifest.operations
+      .map((operation) => operation.operationId)
+      .filter((operationId) => operationId !== "get_chat_completions");
+    expect(documentedIds.sort()).toEqual(expectedIds.sort());
   });
 
   test("does not expose internal-scope operations", () => {

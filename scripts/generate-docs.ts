@@ -12,10 +12,9 @@ import type {
 import { escapeMdx } from "./mdx.js";
 
 const manifest = manifestJson as OperationManifest;
-// Commands that stay in the CLI but are left out of the generated reference pages.
-const UNDOCUMENTED_OPERATIONS = new Set(["get_chat_completions"]);
+// Deprecated: the command stays callable, but the reference does not advertise it.
 const documented = manifest.operations.filter(
-  (operation) => !UNDOCUMENTED_OPERATIONS.has(operation.operationId),
+  (operation) => operation.operationId !== "get_chat_completions",
 );
 const program = buildCli();
 const commandDocsRoot = resolve("docs/commands");
@@ -172,7 +171,7 @@ function renderCommandIndex(pages: Map<string, string>): string {
   return [
     "---",
     "title: CLI command reference",
-    "description: Complete generated reference for AskNews CLI commands",
+    "description: Generated reference for AskNews CLI commands",
     "---",
     "",
     "# CLI command reference",
