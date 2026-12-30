@@ -55,6 +55,9 @@ retrieval.
 
 Datetimes are ISO 8601 in UTC, such as `2026-01-31T00:00:00Z`.
 
+For a question about one person, search their full name and pass it to `--string-guarantee`. Add
+`--languages` only when the user wants one language: a company's news is often in its home language.
+
 ## Output and context discipline
 
 - Use `--output json` for agent inspection and transformation.
