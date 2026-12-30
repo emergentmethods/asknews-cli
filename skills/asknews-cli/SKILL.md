@@ -46,7 +46,7 @@ retrieval.
 
 | Command | Options |
 | --- | --- |
-| `news search "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--languages en`, `--countries US`, `--categories Technology`, `--domain-url`, `--bad-domain-url`, `--string-guarantee "<exact name>"`, `--podcasts none` |
+| `news search "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--languages <code>`, `--countries US`, `--categories Technology`, `--domain-url`, `--bad-domain-url`, `--string-guarantee "<exact name>"`, `--podcasts none` |
 | `stories list --query "<query>"` | `--limit`, `--start-datetime`, `--end-datetime`, `--hours-back`, `--sort-by` |
 | `stories get <uuid>` | `--max-updates`, `--max-articles` |
 | `web "<query>"` | `--domains`, `--start-datetime`, `--end-datetime`, `--hours-back` |
@@ -55,8 +55,11 @@ retrieval.
 
 Datetimes are ISO 8601 in UTC, such as `2026-01-31T00:00:00Z`.
 
-For a question about one person, search their full name and pass it to `--string-guarantee`. Add
-`--languages` only when the user wants one language: a company's news is often in its home language.
+For a question about one person, search their full name in its usual English spelling and pass it
+to `--string-guarantee`; if you only know their role, find the current name first. The match is
+literal, so if little or nothing comes back, try another spelling or drop the option before saying
+there is no news. Add `--languages` only when the user wants sources in one language: titles and
+summaries come back in English anyway, and a company's news is often in its home language.
 
 ## Output and context discipline
 
