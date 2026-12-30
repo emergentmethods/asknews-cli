@@ -20,7 +20,7 @@ asknews news search "query" \
   --output json
 ```
 
-For a specific window:
+For a specific window (5 credits when it starts more than 48 hours ago):
 
 ```bash
 asknews news search "query" \
@@ -46,18 +46,20 @@ When answering from articles:
 - Preserve URLs and source names for citations.
 - State the search window when freshness matters.
 
-## Stories and event tracking
+## Stories: the most newsworthy events
 
-Use stories for event-level context. It is a two-step surface:
+Use stories to understand the most newsworthy events, clustered into high-level narratives.
+Do not use them to research or track a company, person, brand or product: use `news search`.
+Stories are a two-step surface:
 
 ```bash
 asknews stories list --query "event" --start-datetime 2026-09-22T00:00:00Z --limit 5 --output json
 asknews stories get STORY_ID --output json
 ```
 
-1. `stories list` finds the clusters. Each item is one story with its latest update only
-   (`updates[0].headline` and `updates[0].story`; `max_updates` 1, no articles), enough to choose,
-   not enough to report on. The story id is the item's `uuid`.
+1. `stories list` (10 credits) finds the clusters. Each item is one story with its latest update
+   only (`updates[0].headline` and `updates[0].story`; `max_updates` 1, no articles), enough to
+   choose, not enough to report on. The story id is the item's `uuid`.
 2. `stories get <uuid>` returns the chosen story with its updates and their articles. Any question
    about how a story developed, its timeline, or its latest update is answered from `stories get`,
    never from the list alone.
@@ -65,7 +67,7 @@ asknews stories get STORY_ID --output json
 Time bounds on `stories list`: `--hours-back N` for a lookback, or `--start-datetime` /
 `--end-datetime` with an ISO 8601 datetime. `--start-timestamp` / `--end-timestamp` are the API's
 own names and take Unix seconds (an ISO datetime is accepted there too). Use `--sort-by relevance`
-for a query and time/coverage sorting for broad monitoring. Confirm sort values with
+for a query and time/coverage sorting for an overview of top events. Confirm sort values with
 `asknews stories list --help`.
 
 Do not confuse a story update timestamp with the publication time of every underlying article.
@@ -101,8 +103,8 @@ asknews research "question" --stream true --output jsonl
 ```
 
 Keep default depth for an initial answer. Increase search/depth parameters only when the user wants
-more exhaustive research and accepts the added time/cost. Preserve returned citations. Do not claim
-that model-generated synthesis is itself a primary source.
+more exhaustive research; it adds time and cost. Preserve returned citations. Do not claim that
+model-generated synthesis is itself a primary source.
 
 ## Web, Reddit, Wikipedia, and X
 
@@ -157,7 +159,7 @@ asknews alerts list --output json
 Before any create/update/delete/run/send operation:
 
 1. Run its `--help`.
-2. Determine whether it is mutating or high-cost.
+2. Determine whether it is mutating.
 3. Show the user the target, material parameters, and effect.
 4. Obtain clear authorization.
 5. Execute once with structured output and the required `--yes`.
