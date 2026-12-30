@@ -27,7 +27,7 @@ asknews api list --tag news --safety read-only --output json
 - [`asknews api alerts`](api-alerts) — 8 operations
 - [`asknews api autofilter`](api-autofilter) — 1 operations
 - [`asknews api byok`](api-byok) — 3 operations
-- [`asknews api chat`](api-chat) — 3 operations
+- [`asknews api chat`](api-chat) — 2 operations
 - [`asknews api distribution`](api-distribution) — 2 operations
 - [`asknews api forecast`](api-forecast) — 1 operations
 - [`asknews api graph`](api-graph) — 1 operations
