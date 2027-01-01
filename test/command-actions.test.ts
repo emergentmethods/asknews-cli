@@ -733,6 +733,118 @@ describe("command actions", () => {
     ).rejects.toThrow("--full-articles expects true or false");
   });
 
+  describe("generic --param against an enum parameter", () => {
+    const common = [
+      "--api-key",
+      "ank_test",
+      "--api-url",
+      "https://api.example/v1",
+      "--output",
+      "json",
+    ];
+    const redditSearch = ["node", "asknews", "api", "reddit", "search-reddit"];
+    let urls: string[];
+
+    beforeEach(() => {
+      urls = [];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: string | URL | Request) => {
+          urls.push(String(input));
+          return new Response("{}", { headers: { "content-type": "application/json" } });
+        }),
+      );
+    });
+
+    test("sends an allowed value", async () => {
+      await buildCli().parseAsync([
+        ...redditSearch,
+        "-p",
+        "keywords=energy",
+        "-p",
+        "time_filter=week",
+        ...common,
+      ]);
+      expect(urls).toHaveLength(1);
+      expect(urls[0]).toContain("time_filter=week");
+    });
+
+    test("rejects a value outside the enum before any request", async () => {
+      await expect(
+        buildCli().parseAsync([
+          ...redditSearch,
+          "-p",
+          "keywords=energy",
+          "-p",
+          "time_filter=last-week",
+          ...common,
+        ]),
+      ).rejects.toThrow(
+        'Invalid value "last-week" for parameter "time_filter". Allowed choices are hour, day, week, month, year, all.',
+      );
+      expect(urls).toEqual([]);
+    });
+
+    test("rejects an out-of-enum value among repeated assignments", async () => {
+      await expect(
+        buildCli().parseAsync([
+          ...redditSearch,
+          "-p",
+          "keywords=energy",
+          "-p",
+          "time_filter=week",
+          "-p",
+          "time_filter=fortnight",
+          ...common,
+        ]),
+      ).rejects.toThrow('Invalid value "fortnight" for parameter "time_filter"');
+      expect(urls).toEqual([]);
+    });
+
+    test.each([
+      ["a blank value", "time_filter="],
+      ["an empty list", "time_filter=[]"],
+    ])("rejects %s before any request", async (_label, assignment) => {
+      await expect(
+        buildCli().parseAsync([
+          ...redditSearch,
+          "-p",
+          "keywords=energy",
+          "-p",
+          assignment,
+          ...common,
+        ]),
+      ).rejects.toThrow('Invalid value "" for parameter "time_filter". Allowed choices are');
+      expect(urls).toEqual([]);
+    });
+
+    test("still omits a blank value for a parameter with no enum", async () => {
+      await buildCli().parseAsync([
+        ...redditSearch,
+        "-p",
+        "keywords=energy",
+        "-p",
+        "n_threads=",
+        ...common,
+      ]);
+      expect(urls).toHaveLength(1);
+      expect(urls[0]).not.toContain("n_threads");
+    });
+
+    test("leaves the raw request pass-through untouched", async () => {
+      await buildCli().parseAsync([
+        "node",
+        "asknews",
+        "request",
+        "GET",
+        "/reddit/search?keywords=energy&time_filter=last-week",
+        ...common,
+      ]);
+      expect(urls).toHaveLength(1);
+      expect(urls[0]).toContain("time_filter=last-week");
+    });
+  });
+
   test("installs the project-local agent skill through the command", async () => {
     const project = await mkdtemp(join(tmpdir(), "asknews-project-skill-"));
     await buildCli().parseAsync([
